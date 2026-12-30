@@ -209,7 +209,7 @@ code.block{display:block;background:#0B1120;color:#A5F3FC;border-radius:12px;pad
 /* ===== Two modes: Light = original admin colours; Dark = Afiya navy / teal / gold ===== */
 html[data-theme="dark"] body{background:radial-gradient(900px 480px at 85% -120px,rgb(14 149 148/.16),transparent 60%),radial-gradient(760px 460px at -160px 12%,rgb(217 180 91/.14),transparent 60%),var(--bg);background-attachment:fixed}
 html[data-theme="dark"] body[data-page="appointments"]{--acc:#0E9594}html[data-theme="dark"] body[data-page="patients"],html[data-theme="dark"] body[data-page="allpatients"],html[data-theme="dark"] body[data-page="profile"]{--acc:#2563EB}
-html[data-theme="dark"] body[data-page="prescriptions"],html[data-theme="dark"] body[data-page="rxwrite"]{--acc:#B98A2F}html[data-theme="dark"] body[data-page="receipts"]{--acc:#059669}
+html[data-theme="dark"] body[data-page="prescriptions"],html[data-theme="dark"] body[data-page="rxwrite"]{--acc:#B98A2F}html[data-theme="dark"] body[data-page="receipts"]{--acc:#059669}html[data-theme="dark"] body[data-page="collection"]{--acc:#2DD4BF}
 html[data-theme="dark"] body[data-page="reports"]{--acc:#EA580C}
 html[data-theme="dark"] body[data-page="doctors"]{--acc:#DB2777}html[data-theme="dark"] body[data-page="treatments"]{--acc:#0891B2}html[data-theme="dark"] body[data-page="packages"]{--acc:#7C3AED}
 html[data-theme="dark"] body[data-page="accessories"]{--acc:#D97706}html[data-theme="dark"] body[data-page="staff"],html[data-theme="dark"] body[data-page="staffdetail"]{--acc:#4F46E5}
@@ -471,6 +471,10 @@ html[data-theme="dark"] .cc-chip{border-color:rgb(255 255 255/.1);background:rgb
 .cc-tip .tt-total b{margin-left:auto;font-family:"Inter Tight";color:#E4C878}
 .cc-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--tl);font-size:12px;margin-top:4px}
 .cc-foot b{color:var(--tm)}
+.cc-big{padding:26px 28px 20px}.cc-big h2{font-size:21px}.cc-big .cc-chip{padding:14px 16px}.cc-big .cc-chip b{font-size:24px}
+.treat-cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 44px}
+@media(max-width:900px){.treat-cols{grid-template-columns:1fr}}
+@media(max-width:640px){.cc-big{padding:18px 14px 14px}.cc-big .cc-chip b{font-size:18px}}
 @media(max-width:560px){.cc-chip{flex:1 1 42%;padding:10px 12px}.cc-chip b{font-size:17px}.cc-rate{flex:1 1 100%}.cc-seg button{padding:7px 12px}}
 @media(prefers-reduced-motion:reduce){.cc-line,.cc-area,.cc-pt,.cc-pulse,.cc-rate .track i{animation:none;stroke-dashoffset:0;opacity:1}}
 .timeline{position:relative;margin:6px 0 2px;padding-left:26px}
@@ -569,6 +573,7 @@ var ICONS={
  accessories:'<path d="M14.5 6.5a4 4 0 0 1 5.6-3.7l-3 3 1 2.5 3.2-.7a4 4 0 0 1-5.3 4.3L7 21a2.1 2.1 0 0 1-3-3l9-9a4 4 0 0 1 1.5-2.5z"/>',
  prescription:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
  reports:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+ collection:'<path d="M3 17.5 8.5 11l4 3L21 5.5"/><path d="M3 21h18"/><circle cx="8.5" cy="11" r="1.4"/><circle cx="12.5" cy="14" r="1.4"/>',
  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
  public:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
  login:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/>',
@@ -577,7 +582,7 @@ var ICONS={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',check:'<path d="m4.5 12.5 5 5L19.5 7"/>'};
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||ICONS.dashboard)+'</svg>'}
 var NAV=[['Main',[['dashboard','Dashboard'],['appointments','Appointments','calendar','appt'],['patients','Patients'],['prescriptions','Prescriptions','prescription'],['allpatients','All Patients / Walk-in','walkin'],['doctors','Doctors'],['staff','Staff (Stuffs)','staff']]],
- ['Chamber',[['receipts','Receipts / Billing','billing'],['packages','Packages'],['treatments','Treatments / Services','treatments'],['accessories','Accessories / Equipment','accessories'],['reports','Reports'],['public','Public Patient View','public'],['settings','Settings'],['login','Login Screen','login']]]];
+ ['Chamber',[['receipts','Receipts / Billing','billing'],['collection','Collection Chart','collection'],['packages','Packages'],['treatments','Treatments / Services','treatments'],['accessories','Accessories / Equipment','accessories'],['reports','Reports'],['public','Public Patient View','public'],['settings','Settings'],['login','Login Screen','login']]]];
 var DOCTORS=[
  {n:'Tuhin Ahmed',r:'CEO & Founder',d:'Diploma in Medical Technology (Dental). Field Training at Shaheed Suhrawardy Medical College & Hospital. CPR (Birdem Medical College).',b:'Chowrahas Mor',c:'#2563EB',today:6},
  {n:'Dr. Priyanka Shikdar (BDS)',r:'Oral & Dental Surgeon',d:'Kumudini Women’s Medical College, Dental Unit. BMDC Registration No: 14808.',b:'Chowrahas Mor',c:'#EC4899',today:4},
@@ -949,20 +954,20 @@ function ccSmooth(pts,top,base){
   c1y=Math.max(top,Math.min(base,c1y));c2y=Math.max(top,Math.min(base,c2y));
   d+=' C'+c1x.toFixed(1)+' '+c1y.toFixed(1)+', '+c2x.toFixed(1)+' '+c2y.toFixed(1)+', '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}
  return d}
-function collectionCard(){
+function collectionCard(big){
  var bills=DB.bills.slice().sort(function(a,b){return (+a.inv.replace(/\D/g,''))-(+b.inv.replace(/\D/g,''))});
  if(ccPeriod==='today')bills=bills.filter(function(b){return b.date==='Today'});
  var paid=bills.reduce(function(s,b){return s+b.paid},0);
  var due=bills.reduce(function(s,b){return s+billDue(b)},0);
  var billed=paid+due,rate=billed?Math.round(paid/billed*100):0;
  if(!bills.length){ccPoints=[];
-  return '<div class="card dash-card cc-card" id="ccCard" style="--kc:#0E9594">'
+  return '<div class="card dash-card cc-card'+(big?' cc-big':'')+'" id="ccCard" style="--kc:#0E9594">'
   +'<div class="cc-head"><div><h2>Collection Chart</h2><p class="card-sub">Receipt onujayi — collected vs due</p></div>'
   +'<div class="cc-seg" role="group" aria-label="Collection period">'
   +'<button type="button" data-cc-period="all" class="'+(ccPeriod==='all'?'on':'')+'" aria-pressed="'+(ccPeriod==='all')+'">All receipts</button>'
   +'<button type="button" data-cc-period="today" class="'+(ccPeriod==='today'?'on':'')+'" aria-pressed="'+(ccPeriod==='today')+'">Today</button></div></div>'
   +'<p class="empty">Ei period-e kono receipt nai — receipt toiri hole chart ekhane dekhabe.</p></div>'}
- var w=620,h=300,pl=46,pr=18,pt=22,pb=36,base=h-pb,iw=w-pl-pr,ih=base-pt;
+ var w=big?980:620,h=big?440:300,pl=big?60:46,pr=big?26:18,pt=big?30:22,pb=big?44:36,base=h-pb,iw=w-pl-pr,ih=base-pt,fs=big?13:11;
  var raw=1;bills.forEach(function(b){raw=Math.max(raw,b.paid,billDue(b))});
  var step=Math.pow(10,Math.floor(Math.log10(raw*1.18))),max=Math.ceil(raw*1.18/step)*step;
  function X(i){return bills.length<2?pl+iw/2:pl+i*iw/(bills.length-1)}
@@ -972,16 +977,16 @@ function collectionCard(){
  var grid='';
  for(var g=0;g<=4;g++){var gv=max*g/4,gy=Y(gv);
   grid+='<line x1="'+pl+'" x2="'+(w-pr)+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--bd)" stroke-width="1" opacity=".75"'+(g?' stroke-dasharray="2 6"':'')+'/>'
-  +'<text x="'+(pl-8)+'" y="'+(gy+4).toFixed(1)+'" font-size="11" font-weight="600" fill="var(--tl)" text-anchor="end">'+(gv>=1000?('৳'+(Math.round(gv/100)/10)+'k'):'৳'+gv)+'</text>'}
+  +'<text x="'+(pl-8)+'" y="'+(gy+4).toFixed(1)+'" font-size="'+fs+'" font-weight="600" fill="var(--tl)" text-anchor="end">'+(gv>=1000?('৳'+(Math.round(gv/100)/10)+'k'):'৳'+gv)+'</text>'}
  var pPts=ccPoints.map(function(p){return[p.x,p.yp]}),dPts=ccPoints.map(function(p){return[p.x,p.yd]});
  var pLine=ccSmooth(pPts,pt,base),dLine=ccSmooth(dPts,pt,base);
  var pArea=pLine+' L'+pPts[pPts.length-1][0].toFixed(1)+' '+base+' L'+pPts[0][0].toFixed(1)+' '+base+' Z';
  var dArea=dLine+' L'+dPts[dPts.length-1][0].toFixed(1)+' '+base+' L'+dPts[0][0].toFixed(1)+' '+base+' Z';
  var peak=ccPoints.reduce(function(m,p){return p.paid>m.paid?p:m},ccPoints[0]);
  var dots=ccPoints.map(function(p,i){
-  return '<circle class="cc-pt" style="animation-delay:'+(0.55+i*0.09)+'s" cx="'+p.x.toFixed(1)+'" cy="'+p.yp.toFixed(1)+'" r="4" fill="var(--card)" stroke="#0E9594" stroke-width="2.4"/>'
-  +'<circle class="cc-pt" style="animation-delay:'+(0.7+i*0.09)+'s" cx="'+p.x.toFixed(1)+'" cy="'+p.yd.toFixed(1)+'" r="3.4" fill="var(--card)" stroke="#D97706" stroke-width="2.2"/>'
-  +'<text x="'+p.x.toFixed(1)+'" y="'+(h-12)+'" font-size="11.5" font-weight="700" fill="var(--tl)" text-anchor="middle">'+p.inv.replace('INV-','#')+'</text>'}).join('');
+  return '<circle class="cc-pt" style="animation-delay:'+(0.55+i*0.09)+'s" cx="'+p.x.toFixed(1)+'" cy="'+p.yp.toFixed(1)+'" r="'+(big?5:4)+'" fill="var(--card)" stroke="#0E9594" stroke-width="'+(big?2.8:2.4)+'"/>'
+  +'<circle class="cc-pt" style="animation-delay:'+(0.7+i*0.09)+'s" cx="'+p.x.toFixed(1)+'" cy="'+p.yd.toFixed(1)+'" r="'+(big?4.2:3.4)+'" fill="var(--card)" stroke="#D97706" stroke-width="'+(big?2.6:2.2)+'"/>'
+  +'<text x="'+p.x.toFixed(1)+'" y="'+(h-12)+'" font-size="'+(big?13.5:11.5)+'" font-weight="700" fill="var(--tl)" text-anchor="middle">'+p.inv.replace('INV-','#')+'</text>'}).join('');
  var svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Collection chart: collected versus due per receipt"><defs>'
   +'<linearGradient id="ccPaidArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2DD4BF" stop-opacity=".42"/><stop offset=".55" stop-color="#14B8A6" stop-opacity=".16"/><stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></linearGradient>'
   +'<linearGradient id="ccDueArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBBF24" stop-opacity=".3"/><stop offset="1" stop-color="#F97316" stop-opacity="0"/></linearGradient>'
@@ -991,15 +996,15 @@ function collectionCard(){
   +grid
   +'<path class="cc-area" d="'+dArea+'" fill="url(#ccDueArea)"/>'
   +'<path class="cc-area" d="'+pArea+'" fill="url(#ccPaidArea)"/>'
-  +'<path class="cc-line due" pathLength="100" d="'+dLine+'" fill="none" stroke="url(#ccDueLine)" stroke-width="2.6" stroke-linecap="round"/>'
-  +'<path class="cc-line" pathLength="100" d="'+pLine+'" fill="none" stroke="url(#ccPaidLine)" stroke-width="3.6" stroke-linecap="round" filter="url(#ccGlow)"/>'
+  +'<path class="cc-line due" pathLength="100" d="'+dLine+'" fill="none" stroke="url(#ccDueLine)" stroke-width="'+(big?3.2:2.6)+'" stroke-linecap="round"/>'
+  +'<path class="cc-line" pathLength="100" d="'+pLine+'" fill="none" stroke="url(#ccPaidLine)" stroke-width="'+(big?4.4:3.6)+'" stroke-linecap="round" filter="url(#ccGlow)"/>'
   +'<circle class="cc-pulse" cx="'+peak.x.toFixed(1)+'" cy="'+peak.yp.toFixed(1)+'" r="7" fill="none" stroke="#2DD4BF" stroke-width="2"/>'
   +dots
   +'<line id="ccCross" x1="0" x2="0" y1="'+pt+'" y2="'+base+'" stroke="var(--gold2)" stroke-width="1.4" stroke-dasharray="3 4" opacity="0"/>'
   +'<circle id="ccDotP" r="6" fill="#0E9594" stroke="#fff" stroke-width="2.4" opacity="0"/>'
   +'<circle id="ccDotD" r="5.2" fill="#F59E0B" stroke="#fff" stroke-width="2.4" opacity="0"/></svg>';
  var avg=bills.length?Math.round(billed/bills.length):0;
- return '<div class="card dash-card cc-card" id="ccCard" style="--kc:#0E9594">'
+ return '<div class="card dash-card cc-card'+(big?' cc-big':'')+'" id="ccCard" style="--kc:#0E9594">'
   +'<div class="cc-head"><div><h2>Collection Chart</h2><p class="card-sub">Receipt onujayi — collected vs due · point-e hover / tap koro</p></div>'
   +'<div class="cc-seg" role="group" aria-label="Collection period">'
   +'<button type="button" data-cc-period="all" class="'+(ccPeriod==='all'?'on':'')+'" aria-pressed="'+(ccPeriod==='all')+'">All receipts</button>'
@@ -1014,7 +1019,7 @@ function collectionCard(){
 function wireCollection(){
  document.querySelectorAll('[data-cc-period]').forEach(function(b){b.onclick=function(){
   if(ccPeriod===b.dataset.ccPeriod)return;ccPeriod=b.dataset.ccPeriod;
-  var card=document.getElementById('ccCard');if(card){card.outerHTML=collectionCard();wireCollection()}}});
+  refresh()}});
  var wrap=document.getElementById('ccWrap');if(!wrap)return;
  var tip=document.getElementById('ccTip'),cross=document.getElementById('ccCross');
  var dotP=document.getElementById('ccDotP'),dotD=document.getElementById('ccDotD');
@@ -1086,35 +1091,9 @@ function orbitHero(sched,due,income,waiting){
 PAGES.dashboard=function(){
  var sched=DB.appts.filter(function(a){return a.status==='scheduled'||a.status==='waiting'}).length;
  var waiting=DB.appts.filter(function(a){return a.status==='waiting'}).length;
- var done=DB.appts.filter(function(a){return a.status==='completed'}).length;
  var due=DB.bills.reduce(function(s,b){return s+billDue(b)},0);
  var income=DB.bills.reduce(function(s,b){return s+b.paid},0);
- var activeStaff=DB.staff.filter(function(s){return s.status==='active'}).length;
- var upcoming=DB.appts.filter(function(a){return a.status==='waiting'||a.status==='scheduled'}).slice(0,5).map(function(a){var p=pat(a.pno),t=a.time.split(' ');
-   return '<div class="tl-item'+(a.status==='waiting'?' wait':'')+'"><span class="tl-dot"><i></i></span>'
-   +'<div class="tl-time"><b>'+esc(t[0])+'</b><small>'+esc(t[1]||'')+' · '+esc(a.branch)+'</small></div>'
-   +'<div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><div style="color:var(--tl);font-size:12.5px">'+esc(a.treatment)+' · '+esc(a.doctor)+'</div></div>'+stPill(a.status)+'</div>'}).join('')||'<p class="empty">Up next keu nai.</p>';
- var top=SERVICES.slice().sort(function(a,b){return b[4]-a[4]}).slice(0,5),max=top[0][4],totSvc=SERVICES.reduce(function(s,x){return s+x[4]},0);
- var bars=top.map(function(s,i){return '<div class="bar-row"><span>'+s[0].split(' (')[0]+'</span><span class="bar"><i style="width:'+Math.round(s[4]/max*100)+'%;background:linear-gradient(90deg,'+COLORS[i]+','+COLORS[(i+1)%8]+')"></i></span><span class="pct"><b style="color:var(--t)">'+s[4]+'</b> · '+Math.round(s[4]/totSvc*100)+'%</span></div>'}).join('');
- var docStrip=DOCTORS.map(function(d,i){var load=DB.appts.filter(function(a){return d.n.indexOf(a.doctor)===0}).length;return '<div class="doc-mini">'+ava(d.n,i)+'<div style="min-width:0"><b>'+esc(d.n)+'</b><small>'+esc(d.r)+' · '+esc(d.b)+'</small></div><div class="today-n"><b>'+load+'</b><small>today</small></div></div>'}).join('');
- var accSpend=DB.accessories.filter(function(a){return a.date.indexOf('2026-12')===0}).reduce(function(s,a){return s+a.qty*a.unit},0);
- var billed=income+due,collectPct=billed?income/billed*100:100;
- var accTotal=DB.accessories.reduce(function(s,a){return s+a.qty*a.unit},0);
- var seenToday=DB.patients.filter(function(p){return p.last==='Today'}).length;
- return maintNote()+orbitHero(sched,due,income,waiting)+'<section class="kpis three">'
-  +kpiDash('i-suc','patients','Total Patients','<span class="pill up">active records</span>',DB.patients.length,'Ajke seen <b>'+seenToday+'</b> jon','#10B981',DB.patients.length?seenToday/DB.patients.length*100:0)
-  +kpiDash('i-pri','calendar','Appointments','<span class="pill flat">today</span>',sched,'Mot '+DB.appts.length+' · done '+done+' · waiting '+waiting,'#2563EB',DB.appts.length?done/DB.appts.length*100:0)
-  +kpiDash('i-org','clock','Pending Due','<span class="pill warn">follow up</span>',taka(due),'Collected <b>'+taka(income)+'</b> / '+taka(billed),'#F97316',collectPct)
-  +'</section><section class="kpis three">'
-  +kpiDash('i-pur','staff','Active Staff & Team','',activeStaff,'Doctor + reception · mot '+DB.staff.length,'#8B5CF6',DB.staff.length?activeStaff/DB.staff.length*100:0)
-  +kpiDash('i-pri','money','Collected Revenue','<span class="pill up">receipts</span>',taka(income),'Due baki <b>'+taka(due)+'</b> · mot bill '+taka(billed),'#0E9594',collectPct)
-  +kpiDash('i-org','accessories','Equipment & Supplies','',DB.accessories.length+' items','Spent this month '+taka(accSpend),'#F59E0B',accTotal?accSpend/accTotal*100:0)
-  +'</section>'
-  +'<section class="grid">'+collectionCard()
-  +'<div class="card dash-card" style="--kc:#B98A2F"><div class="card-head"><div><h2>Up Next</h2><p class="card-sub">Waiting &amp; scheduled — timeline</p></div><button class="btn sm" data-go="appointments">View all</button></div><div class="timeline">'+upcoming+'</div></div></section>'
-  +'<div class="card dash-card" style="--kc:#EC4899"><div class="card-head"><div><h2>Doctor Team — Ajker Load</h2><p class="card-sub">Chowrahas Mor + Daulatpur</p></div><button class="btn sm" data-go="doctors">All doctors</button></div><div class="doc-strip">'+docStrip+'</div></div>'
-  +'<section class="grid"><div class="card dash-card" style="--kc:#2563EB"><div class="card-head"><div><h2>Today’s Appointments</h2><p class="card-sub">Dui branch miliye · '+done+' completed</p></div><button class="btn sm" data-go="appointments">View all</button></div>'+apptRows(DB.appts.slice(0,5),false)+'</div>'
-  +'<div class="card dash-card" style="--kc:#8B5CF6"><div class="card-head"><div><h2>Top Treatments</h2><p class="card-sub">Ei bochorer count · mot '+totSvc+'</p></div></div>'+bars+'</div></section>'};
+ return maintNote()+orbitHero(sched,due,income,waiting)};
 PAGES.appointments=function(){
  var rows=DB.appts.filter(function(a){return(!apptBranch||a.branch===apptBranch)&&(!apptStatus||a.status===apptStatus)});
  return hero('Schedule','Appointments','Lifecycle shoho: Scheduled → Waiting → Completed / Cancelled / No-Show. Status bodlano sob ekhan thekei.',
@@ -1232,6 +1211,46 @@ function billTable(bills){
   +'<td data-l="Method">'+esc(b.method)+(b.trx?'<br><small style="color:var(--tl)">'+esc(b.trx)+'</small>':'')+'</td><td data-l="Status">'+stPill(billStatus(b))+'</td>'
   +'<td class="nolabel"><span class="acts"><button class="btn" data-view-receipt="'+b.inv+'">View</button>'+(billDue(b)>0?'<button class="btn" data-collect-for="'+p.no+'">Collect</button>':'')+'</span></td></tr>'}).join('')
  +'</tbody></table>'}
+PAGES.collection=function(){
+ var bills=DB.bills.slice().sort(function(a,b){return (+a.inv.replace(/\D/g,''))-(+b.inv.replace(/\D/g,''))});
+ if(ccPeriod==='today')bills=bills.filter(function(b){return b.date==='Today'});
+ var paid=bills.reduce(function(s,b){return s+b.paid},0),due=bills.reduce(function(s,b){return s+billDue(b)},0);
+ var done=DB.appts.filter(function(a){return a.status==='completed'}).length;
+ var waiting=DB.appts.filter(function(a){return a.status==='waiting'}).length;
+ var sched=DB.appts.filter(function(a){return a.status==='scheduled'||a.status==='waiting'}).length;
+ var income=DB.bills.reduce(function(s,b){return s+b.paid},0),dueAll=DB.bills.reduce(function(s,b){return s+billDue(b)},0);
+ var activeStaff=DB.staff.filter(function(s){return s.status==='active'}).length;
+ var top=SERVICES.slice().sort(function(a,b){return b[4]-a[4]}).slice(0,6),max=top[0][4],totSvc=SERVICES.reduce(function(s,x){return s+x[4]},0);
+ var bars=top.map(function(s,i){return '<div class="bar-row"><span>'+s[0].split(' (')[0]+'</span><span class="bar"><i style="width:'+Math.round(s[4]/max*100)+'%;background:linear-gradient(90deg,'+COLORS[i]+','+COLORS[(i+1)%8]+')"></i></span><span class="pct"><b style="color:var(--t)">'+s[4]+'</b> · '+Math.round(s[4]/totSvc*100)+'%</span></div>'}).join('');
+ var accSpend=DB.accessories.filter(function(a){return a.date.indexOf('2026-12')===0}).reduce(function(s,a){return s+a.qty*a.unit},0);
+ var billedAll=income+dueAll,collectPct=billedAll?income/billedAll*100:100;
+ var accTotal=DB.accessories.reduce(function(s,a){return s+a.qty*a.unit},0);
+ var seenToday=DB.patients.filter(function(p){return p.last==='Today'}).length;
+ var upcoming=DB.appts.filter(function(a){return a.status==='waiting'||a.status==='scheduled'}).slice(0,5).map(function(a){var p=pat(a.pno),t=a.time.split(' ');
+   return '<div class="tl-item'+(a.status==='waiting'?' wait':'')+'"><span class="tl-dot"><i></i></span>'
+   +'<div class="tl-time"><b>'+esc(t[0])+'</b><small>'+esc(t[1]||'')+' · '+esc(a.branch)+'</small></div>'
+   +'<div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><div style="color:var(--tl);font-size:12.5px">'+esc(a.treatment)+' · '+esc(a.doctor)+'</div></div>'+stPill(a.status)+'</div>'}).join('')||'<p class="empty">Up next keu nai.</p>';
+ var docStrip=DOCTORS.map(function(d,i){var load=DB.appts.filter(function(a){return d.n.indexOf(a.doctor)===0}).length;
+  var doneN=DB.appts.filter(function(a){return d.n.indexOf(a.doctor)===0&&a.status==='completed'}).length;
+  return '<div class="doc-mini">'+ava(d.n,i)+'<div style="min-width:0"><b>'+esc(d.n)+'</b><small>'+esc(d.r)+' · '+esc(d.b)+(load?' · '+doneN+' done':'')+'</small></div><div class="today-n"><b>'+load+'</b><small>today</small></div></div>'}).join('');
+ return hero('Chamber Finance','Collection Chart','Collected vs due chart, KPI, ajker appointment, doctor team load, top treatments ar receipt detail — sob info ek tab-e sajano.',
+  '<span class="btnrow"><button class="btn" data-act="collect">Collect Due</button><button class="btn primary" data-act="receipt">'+ic('plus')+'New Receipt</button></span>')+maintNote()
+  +collectionCard(true)
+  +'<section class="kpis three">'
+  +kpiDash('i-suc','patients','Total Patients','<span class="pill up">active records</span>',DB.patients.length,'Ajke seen <b>'+seenToday+'</b> jon','#10B981',DB.patients.length?seenToday/DB.patients.length*100:0)
+  +kpiDash('i-pri','calendar','Appointments','<span class="pill flat">today</span>',sched,'Mot '+DB.appts.length+' · done '+done+' · waiting '+waiting,'#2563EB',DB.appts.length?done/DB.appts.length*100:0)
+  +kpiDash('i-org','clock','Pending Due','<span class="pill warn">follow up</span>',taka(dueAll),'Collected <b>'+taka(income)+'</b> / '+taka(billedAll),'#F97316',collectPct)
+  +'</section><section class="kpis three">'
+  +kpiDash('i-pur','staff','Active Staff & Team','',activeStaff,'Doctor + reception · mot '+DB.staff.length,'#8B5CF6',DB.staff.length?activeStaff/DB.staff.length*100:0)
+  +kpiDash('i-pri','money','Collected Revenue','<span class="pill up">receipts</span>',taka(income),'Due baki <b>'+taka(dueAll)+'</b> · mot bill '+taka(billedAll),'#0E9594',collectPct)
+  +kpiDash('i-org','accessories','Equipment & Supplies','',DB.accessories.length+' items','Spent this month '+taka(accSpend),'#F59E0B',accTotal?accSpend/accTotal*100:0)
+  +'</section>'
+  +'<section class="grid"><div class="card dash-card" style="--kc:#2563EB"><div class="card-head"><div><h2>Today’s Appointments</h2><p class="card-sub">Dui branch miliye · '+done+' completed · '+waiting+' waiting</p></div><button class="btn sm" data-go="appointments">View all</button></div>'+apptRows(DB.appts,false)+'</div>'
+  +'<div class="card dash-card" style="--kc:#B98A2F"><div class="card-head"><div><h2>Up Next</h2><p class="card-sub">Waiting &amp; scheduled — timeline</p></div></div><div class="timeline">'+upcoming+'</div></div></section>'
+  +'<div class="card dash-card" style="--kc:#EC4899"><div class="card-head"><div><h2>Doctor Team — Ajker Load</h2><p class="card-sub">Chowrahas Mor + Daulatpur</p></div><button class="btn sm" data-go="doctors">All doctors</button></div><div class="doc-strip">'+docStrip+'</div></div>'
+  +'<div class="card dash-card" style="--kc:#8B5CF6"><div class="card-head"><div><h2>Top Treatments</h2><p class="card-sub">Ei bochorer count · mot '+totSvc+'</p></div><button class="btn sm" data-go="treatments">All treatments</button></div><div class="treat-cols">'+bars+'</div></div>'
+  +'<div class="card dash-card" style="--kc:#0E9594"><div class="card-head"><div><h2>Receipt Detail</h2><p class="card-sub">'+(ccPeriod==='today'?'Ajker':'Sob')+' receipt · collected '+taka(paid)+' · due baki '+taka(due)+'</p></div><button class="btn sm" data-go="receipts">Receipts / Billing</button></div>'
+  +(bills.length?billTable(bills.slice().reverse()):'<p class="empty">Ei period-e kono receipt nai.</p>')+'</div>'};
 PAGES.receipts=function(){
  var q=receiptQuery.toLowerCase();
  var rows=DB.bills.filter(function(b){var p=pat(b.pno);return !q||(b.inv+' '+p.name+' '+p.phone).toLowerCase().indexOf(q)>-1});
