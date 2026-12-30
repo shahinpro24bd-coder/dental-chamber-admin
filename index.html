@@ -432,6 +432,47 @@ html[data-theme="dark"] select.select,html[data-theme="dark"] label.field select
 .dash-card{position:relative;overflow:hidden}
 .dash-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--kc,#0E9594),var(--gold2),transparent 90%);opacity:.85}
 .chart-big{font-family:"Inter Tight";font-size:30px;font-weight:800;letter-spacing:-.02em}
+/* ===== Collection Chart (premium area) ===== */
+.cc-card{background:radial-gradient(560px 260px at 90% -50px,rgb(20 184 166/.16),transparent 65%),radial-gradient(440px 230px at -4% 112%,rgb(217 180 91/.18),transparent 62%),linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card) 88%,#E6F6F3))}
+html[data-theme="dark"] .cc-card{background:radial-gradient(560px 280px at 90% -50px,rgb(45 212 191/.2),transparent 65%),radial-gradient(460px 240px at -4% 112%,rgb(217 180 91/.16),transparent 62%),linear-gradient(160deg,#0D2140,#0A1B33 60%,#0B2A33)}
+.cc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cc-seg{display:flex;gap:2px;background:var(--mutedbg);border:1px solid var(--bd);border-radius:99px;padding:3px;flex:0 0 auto}
+.cc-seg button{border:0;background:none;padding:7px 15px;border-radius:99px;font-weight:700;font-size:12.5px;color:var(--tm);transition:background .2s,color .2s}
+.cc-seg button.on{background:linear-gradient(120deg,#14B8A6,#0B6E6E);color:#fff;box-shadow:0 8px 16px -8px rgb(11 110 110/.8),inset 0 1px 0 rgb(255 255 255/.35)}
+html[data-theme="dark"] .cc-seg button.on{background:linear-gradient(120deg,var(--gold2),var(--gold));color:#231803;box-shadow:0 8px 16px -8px rgb(185 138 47/.8)}
+.cc-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cc-chip{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:15px;border:1px solid var(--bd);background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgb(255 255 255/.35)}
+html[data-theme="dark"] .cc-chip{border-color:rgb(255 255 255/.1);background:rgb(255 255 255/.045);box-shadow:inset 0 1px 0 rgb(255 255 255/.07)}
+.cc-chip .dot{width:11px;height:11px;border-radius:4px;flex:0 0 11px;box-shadow:0 4px 10px -3px currentColor}
+.cc-chip small{display:block;color:var(--tl);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.cc-chip b{font-family:"Inter Tight";font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.cc-rate{flex:1 1 170px}
+.cc-rate .track{display:block;height:7px;border-radius:99px;background:var(--mutedbg);overflow:hidden;margin-top:5px;min-width:90px}
+.cc-rate .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#14B8A6,#2DD4BF 55%,var(--gold2));animation:ccGrow 1s cubic-bezier(.22,1,.36,1) both}
+@keyframes ccGrow{from{width:0}}
+.cc-wrap{position:relative}
+.cc-wrap svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.cc-line{stroke-dasharray:100;stroke-dashoffset:100;animation:ccDraw 1.15s cubic-bezier(.4,0,.2,1) .1s forwards}
+.cc-line.due{animation-delay:.35s}
+@keyframes ccDraw{to{stroke-dashoffset:0}}
+.cc-area{opacity:0;animation:ccFade .9s ease .45s forwards}
+@keyframes ccFade{to{opacity:1}}
+.cc-pt{opacity:0;animation:ccFade .4s ease forwards}
+.cc-pulse{transform-box:fill-box;transform-origin:center;animation:ccPulse 2.2s ease-out infinite}
+@keyframes ccPulse{0%{transform:scale(.5);opacity:.75}70%{transform:scale(2.6);opacity:0}100%{opacity:0}}
+.cc-tip{position:absolute;z-index:5;pointer-events:none;opacity:0;transition:opacity .15s,left .12s,top .12s;width:max-content;max-width:min(240px,78vw);background:linear-gradient(155deg,#0D2B52,#0A2342 60%,#0B3049);color:#EFF6FC;border:1px solid rgb(217 180 91/.5);border-radius:14px;padding:11px 13px;box-shadow:0 18px 38px -12px rgb(6 20 40/.55);font-size:12.5px;line-height:1.5}
+.cc-tip.show{opacity:1}
+.cc-tip .tt-head{font-weight:800;font-family:"Inter Tight";font-size:13px;margin-bottom:2px}
+.cc-tip .tt-sub{color:#9FC3DE;font-size:11.5px;margin-bottom:7px}
+.cc-tip .tt-row{display:flex;align-items:center;gap:7px}
+.cc-tip .tt-row i{width:9px;height:9px;border-radius:3px;flex:0 0 9px}
+.cc-tip .tt-row b{margin-left:auto;padding-left:16px;font-family:"Inter Tight"}
+.cc-tip .tt-total{border-top:1px solid rgb(255 255 255/.16);margin-top:7px;padding-top:6px;display:flex}
+.cc-tip .tt-total b{margin-left:auto;font-family:"Inter Tight";color:#E4C878}
+.cc-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--tl);font-size:12px;margin-top:4px}
+.cc-foot b{color:var(--tm)}
+@media(max-width:560px){.cc-chip{flex:1 1 42%;padding:10px 12px}.cc-chip b{font-size:17px}.cc-rate{flex:1 1 100%}.cc-seg button{padding:7px 12px}}
+@media(prefers-reduced-motion:reduce){.cc-line,.cc-area,.cc-pt,.cc-pulse,.cc-rate .track i{animation:none;stroke-dashoffset:0;opacity:1}}
 .timeline{position:relative;margin:6px 0 2px;padding-left:26px}
 .timeline:before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--teal2),var(--gold2),transparent)}
 .tl-item{position:relative;display:flex;gap:12px;align-items:center;padding:11px 0}
@@ -897,21 +938,108 @@ function ringSVG(pct,color){
 function kpiDash(cls,icon,label,pill,value,compare,color,pct){
  return '<article class="kpi" style="--kc:'+color+'"><div class="kpi-top"><div class="kpi-id"><span class="kpi-icon '+cls+'">'+ic(icon)+'</span>'+label+'</div>'+(pill||'')+'</div>'
  +'<div class="kpi-value">'+value+'</div><div class="kpi-foot"><div class="kpi-compare">'+compare+'</div>'+ringSVG(pct,color)+'</div></article>'}
-function incomeChart(){
- var bills=DB.bills.slice(-6),w=640,h=286,p=36,max=1;
- bills.forEach(function(b){max=Math.max(max,billTotal(b))});
- var bw=(w-p*2)/Math.max(1,bills.length);
- var grid='';[0,.5,1].forEach(function(f){var y=h-p-f*(h-p*2);grid+='<line x1="'+p+'" x2="'+(w-8)+'" y1="'+y+'" y2="'+y+'" stroke="var(--bds)" stroke-dasharray="3 5"/><text x="0" y="'+(y+4)+'" font-size="10.5" fill="var(--tl)">'+Math.round(max*f/1000)+'k</text>'});
- var bars=bills.map(function(b,i){var tot=billTotal(b),due=billDue(b),x=p+i*bw+bw*.24,bwid=bw*.52;
-  var ph=(b.paid/max)*(h-p*2),dh=(due/max)*(h-p*2),base=h-p;
-  return '<rect x="'+x+'" y="'+(base-ph)+'" width="'+bwid+'" height="'+Math.max(ph,2)+'" rx="5" fill="url(#paidGrad)"/>'
-  +(due>0?'<rect x="'+x+'" y="'+(base-ph-dh)+'" width="'+bwid+'" height="'+Math.max(dh,2)+'" rx="5" fill="url(#dueGrad)"/>':'')
-  +'<text x="'+(x+bwid/2)+'" y="'+(base-ph-dh-8)+'" font-size="11" font-weight="700" fill="var(--tm)" text-anchor="middle">'+taka(tot)+'</text>'
-  +'<text x="'+(x+bwid/2)+'" y="'+(h-10)+'" font-size="10.5" fill="var(--tl)" text-anchor="middle">'+b.inv.replace('INV-','#')+'</text>'}).join('');
- return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Collection per receipt: paid and due"><defs>'
- +'<linearGradient id="paidGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0B6E6E"/></linearGradient>'
- +'<linearGradient id="dueGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#F97316"/></linearGradient></defs>'
- +grid+bars+'</svg><div class="legend" style="margin-top:8px"><span><i style="background:#0E9594"></i>Collected</span><span><i style="background:#F59E0B"></i>Due baki</span></div>'}
+var ccPeriod='all',ccPoints=[],ccDims={w:620,h:300};
+function ccSmooth(pts,top,base){
+ if(pts.length<2)return 'M'+pts[0][0]+' '+pts[0][1];
+ var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+ for(var i=0;i<pts.length-1;i++){
+  var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  var c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+  var c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+  c1y=Math.max(top,Math.min(base,c1y));c2y=Math.max(top,Math.min(base,c2y));
+  d+=' C'+c1x.toFixed(1)+' '+c1y.toFixed(1)+', '+c2x.toFixed(1)+' '+c2y.toFixed(1)+', '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}
+ return d}
+function collectionCard(){
+ var bills=DB.bills.slice().sort(function(a,b){return (+a.inv.replace(/\D/g,''))-(+b.inv.replace(/\D/g,''))});
+ if(ccPeriod==='today')bills=bills.filter(function(b){return b.date==='Today'});
+ var paid=bills.reduce(function(s,b){return s+b.paid},0);
+ var due=bills.reduce(function(s,b){return s+billDue(b)},0);
+ var billed=paid+due,rate=billed?Math.round(paid/billed*100):0;
+ if(!bills.length){ccPoints=[];
+  return '<div class="card dash-card cc-card" id="ccCard" style="--kc:#0E9594">'
+  +'<div class="cc-head"><div><h2>Collection Chart</h2><p class="card-sub">Receipt onujayi — collected vs due</p></div>'
+  +'<div class="cc-seg" role="group" aria-label="Collection period">'
+  +'<button type="button" data-cc-period="all" class="'+(ccPeriod==='all'?'on':'')+'" aria-pressed="'+(ccPeriod==='all')+'">All receipts</button>'
+  +'<button type="button" data-cc-period="today" class="'+(ccPeriod==='today'?'on':'')+'" aria-pressed="'+(ccPeriod==='today')+'">Today</button></div></div>'
+  +'<p class="empty">Ei period-e kono receipt nai — receipt toiri hole chart ekhane dekhabe.</p></div>'}
+ var w=620,h=300,pl=46,pr=18,pt=22,pb=36,base=h-pb,iw=w-pl-pr,ih=base-pt;
+ var raw=1;bills.forEach(function(b){raw=Math.max(raw,b.paid,billDue(b))});
+ var step=Math.pow(10,Math.floor(Math.log10(raw*1.18))),max=Math.ceil(raw*1.18/step)*step;
+ function X(i){return bills.length<2?pl+iw/2:pl+i*iw/(bills.length-1)}
+ function Y(v){return base-(v/max)*ih}
+ ccDims={w:w,h:h};
+ ccPoints=bills.map(function(b,i){return{x:X(i),yp:Y(b.paid),yd:Y(billDue(b)),inv:b.inv,date:b.date,item:b.item,patient:pat(b.pno).name,paid:b.paid,due:billDue(b),total:billTotal(b)}});
+ var grid='';
+ for(var g=0;g<=4;g++){var gv=max*g/4,gy=Y(gv);
+  grid+='<line x1="'+pl+'" x2="'+(w-pr)+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--bd)" stroke-width="1" opacity=".75"'+(g?' stroke-dasharray="2 6"':'')+'/>'
+  +'<text x="'+(pl-8)+'" y="'+(gy+4).toFixed(1)+'" font-size="11" font-weight="600" fill="var(--tl)" text-anchor="end">'+(gv>=1000?('৳'+(Math.round(gv/100)/10)+'k'):'৳'+gv)+'</text>'}
+ var pPts=ccPoints.map(function(p){return[p.x,p.yp]}),dPts=ccPoints.map(function(p){return[p.x,p.yd]});
+ var pLine=ccSmooth(pPts,pt,base),dLine=ccSmooth(dPts,pt,base);
+ var pArea=pLine+' L'+pPts[pPts.length-1][0].toFixed(1)+' '+base+' L'+pPts[0][0].toFixed(1)+' '+base+' Z';
+ var dArea=dLine+' L'+dPts[dPts.length-1][0].toFixed(1)+' '+base+' L'+dPts[0][0].toFixed(1)+' '+base+' Z';
+ var peak=ccPoints.reduce(function(m,p){return p.paid>m.paid?p:m},ccPoints[0]);
+ var dots=ccPoints.map(function(p,i){
+  return '<circle class="cc-pt" style="animation-delay:'+(0.55+i*0.09)+'s" cx="'+p.x.toFixed(1)+'" cy="'+p.yp.toFixed(1)+'" r="4" fill="var(--card)" stroke="#0E9594" stroke-width="2.4"/>'
+  +'<circle class="cc-pt" style="animation-delay:'+(0.7+i*0.09)+'s" cx="'+p.x.toFixed(1)+'" cy="'+p.yd.toFixed(1)+'" r="3.4" fill="var(--card)" stroke="#D97706" stroke-width="2.2"/>'
+  +'<text x="'+p.x.toFixed(1)+'" y="'+(h-12)+'" font-size="11.5" font-weight="700" fill="var(--tl)" text-anchor="middle">'+p.inv.replace('INV-','#')+'</text>'}).join('');
+ var svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Collection chart: collected versus due per receipt"><defs>'
+  +'<linearGradient id="ccPaidArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2DD4BF" stop-opacity=".42"/><stop offset=".55" stop-color="#14B8A6" stop-opacity=".16"/><stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></linearGradient>'
+  +'<linearGradient id="ccDueArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBBF24" stop-opacity=".3"/><stop offset="1" stop-color="#F97316" stop-opacity="0"/></linearGradient>'
+  +'<linearGradient id="ccPaidLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B6E6E"/><stop offset=".55" stop-color="#0E9594"/><stop offset="1" stop-color="#2DD4BF"/></linearGradient>'
+  +'<linearGradient id="ccDueLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B98A2F"/><stop offset="1" stop-color="#F97316"/></linearGradient>'
+  +'<filter id="ccGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+  +grid
+  +'<path class="cc-area" d="'+dArea+'" fill="url(#ccDueArea)"/>'
+  +'<path class="cc-area" d="'+pArea+'" fill="url(#ccPaidArea)"/>'
+  +'<path class="cc-line due" pathLength="100" d="'+dLine+'" fill="none" stroke="url(#ccDueLine)" stroke-width="2.6" stroke-linecap="round"/>'
+  +'<path class="cc-line" pathLength="100" d="'+pLine+'" fill="none" stroke="url(#ccPaidLine)" stroke-width="3.6" stroke-linecap="round" filter="url(#ccGlow)"/>'
+  +'<circle class="cc-pulse" cx="'+peak.x.toFixed(1)+'" cy="'+peak.yp.toFixed(1)+'" r="7" fill="none" stroke="#2DD4BF" stroke-width="2"/>'
+  +dots
+  +'<line id="ccCross" x1="0" x2="0" y1="'+pt+'" y2="'+base+'" stroke="var(--gold2)" stroke-width="1.4" stroke-dasharray="3 4" opacity="0"/>'
+  +'<circle id="ccDotP" r="6" fill="#0E9594" stroke="#fff" stroke-width="2.4" opacity="0"/>'
+  +'<circle id="ccDotD" r="5.2" fill="#F59E0B" stroke="#fff" stroke-width="2.4" opacity="0"/></svg>';
+ var avg=bills.length?Math.round(billed/bills.length):0;
+ return '<div class="card dash-card cc-card" id="ccCard" style="--kc:#0E9594">'
+  +'<div class="cc-head"><div><h2>Collection Chart</h2><p class="card-sub">Receipt onujayi — collected vs due · point-e hover / tap koro</p></div>'
+  +'<div class="cc-seg" role="group" aria-label="Collection period">'
+  +'<button type="button" data-cc-period="all" class="'+(ccPeriod==='all'?'on':'')+'" aria-pressed="'+(ccPeriod==='all')+'">All receipts</button>'
+  +'<button type="button" data-cc-period="today" class="'+(ccPeriod==='today'?'on':'')+'" aria-pressed="'+(ccPeriod==='today')+'">Today</button></div></div>'
+  +'<div class="cc-chips">'
+  +'<div class="cc-chip" style="color:#0E9594"><span class="dot" style="background:linear-gradient(140deg,#2DD4BF,#0B6E6E)"></span><span><small>Collected</small><b style="color:var(--t)">'+taka(paid)+'</b></span></div>'
+  +'<div class="cc-chip" style="color:#F59E0B"><span class="dot" style="background:linear-gradient(140deg,#FBBF24,#F97316)"></span><span><small>Due baki</small><b style="color:var(--t)">'+taka(due)+'</b></span></div>'
+  +'<div class="cc-chip cc-rate"><span style="flex:1;min-width:0"><small>Collection rate</small><b style="color:var(--t)">'+rate+'%</b><span class="track"><i style="width:'+rate+'%"></i></span></span></div>'
+  +'</div>'
+  +'<div class="cc-wrap" id="ccWrap">'+svg+'<div class="cc-tip" id="ccTip" role="status"></div></div>'
+  +'<div class="cc-foot"><span><b>'+bills.length+'</b> ta receipt · mot bill <b>'+taka(billed)+'</b></span><span>Average bill <b>'+taka(avg)+'</b> · best collection <b>'+taka(peak.paid)+'</b> ('+peak.inv+')</span></div></div>'}
+function wireCollection(){
+ document.querySelectorAll('[data-cc-period]').forEach(function(b){b.onclick=function(){
+  if(ccPeriod===b.dataset.ccPeriod)return;ccPeriod=b.dataset.ccPeriod;
+  var card=document.getElementById('ccCard');if(card){card.outerHTML=collectionCard();wireCollection()}}});
+ var wrap=document.getElementById('ccWrap');if(!wrap)return;
+ var tip=document.getElementById('ccTip'),cross=document.getElementById('ccCross');
+ var dotP=document.getElementById('ccDotP'),dotD=document.getElementById('ccDotD');
+ function show(e){
+  if(!ccPoints.length)return;
+  var r=wrap.getBoundingClientRect();
+  var vx=(e.clientX-r.left)/r.width*ccDims.w;
+  var p=ccPoints.reduce(function(m,q){return Math.abs(q.x-vx)<Math.abs(m.x-vx)?q:m},ccPoints[0]);
+  cross.setAttribute('x1',p.x);cross.setAttribute('x2',p.x);cross.setAttribute('opacity','1');
+  dotP.setAttribute('cx',p.x);dotP.setAttribute('cy',p.yp);dotP.setAttribute('opacity','1');
+  dotD.setAttribute('cx',p.x);dotD.setAttribute('cy',p.yd);dotD.setAttribute('opacity','1');
+  tip.innerHTML='<div class="tt-head">'+esc(p.inv)+' · '+esc(p.date)+'</div>'
+   +'<div class="tt-sub">'+esc(p.patient)+' — '+esc(p.item)+'</div>'
+   +'<div class="tt-row"><i style="background:#2DD4BF"></i>Collected<b>'+taka(p.paid)+'</b></div>'
+   +'<div class="tt-row"><i style="background:#FBBF24"></i>Due baki<b>'+taka(p.due)+'</b></div>'
+   +'<div class="tt-total"><span>Mot bill</span><b>'+taka(p.total)+'</b></div>';
+  var left=Math.max(19,Math.min(81,p.x/ccDims.w*100));
+  var topPct=Math.min(p.yp,p.yd)/ccDims.h*100;
+  tip.style.left=left+'%';tip.style.top=topPct+'%';
+  tip.style.transform=topPct>38?'translate(-50%,calc(-100% - 14px))':'translate(-50%,16px)';
+  tip.classList.add('show')}
+ function hide(){tip.classList.remove('show');cross.setAttribute('opacity','0');dotP.setAttribute('opacity','0');dotD.setAttribute('opacity','0')}
+ wrap.addEventListener('pointermove',show);
+ wrap.addEventListener('pointerdown',show);
+ wrap.addEventListener('pointerleave',hide)}
 function orbitHero(sched,due,income,waiting){
  var opts=[
   ['appointments','calendar','Appointments',sched+' scheduled','#0E9594'],
@@ -982,7 +1110,7 @@ PAGES.dashboard=function(){
   +kpiDash('i-pri','money','Collected Revenue','<span class="pill up">receipts</span>',taka(income),'Due baki <b>'+taka(due)+'</b> · mot bill '+taka(billed),'#0E9594',collectPct)
   +kpiDash('i-org','accessories','Equipment & Supplies','',DB.accessories.length+' items','Spent this month '+taka(accSpend),'#F59E0B',accTotal?accSpend/accTotal*100:0)
   +'</section>'
-  +'<section class="grid"><div class="card dash-card" style="--kc:#0E9594"><div class="card-head"><div><h2>Collection Chart</h2><p class="card-sub">Receipt onujayi — collected vs due</p></div><div style="text-align:right"><div class="chart-big">'+taka(income)+'</div><span class="pill warn">Due '+taka(due)+'</span></div></div>'+incomeChart()+'</div>'
+  +'<section class="grid">'+collectionCard()
   +'<div class="card dash-card" style="--kc:#B98A2F"><div class="card-head"><div><h2>Up Next</h2><p class="card-sub">Waiting &amp; scheduled — timeline</p></div><button class="btn sm" data-go="appointments">View all</button></div><div class="timeline">'+upcoming+'</div></div></section>'
   +'<div class="card dash-card" style="--kc:#EC4899"><div class="card-head"><div><h2>Doctor Team — Ajker Load</h2><p class="card-sub">Chowrahas Mor + Daulatpur</p></div><button class="btn sm" data-go="doctors">All doctors</button></div><div class="doc-strip">'+docStrip+'</div></div>'
   +'<section class="grid"><div class="card dash-card" style="--kc:#2563EB"><div class="card-head"><div><h2>Today’s Appointments</h2><p class="card-sub">Dui branch miliye · '+done+' completed</p></div><button class="btn sm" data-go="appointments">View all</button></div>'+apptRows(DB.appts.slice(0,5),false)+'</div>'
@@ -1347,6 +1475,7 @@ function wire(){
     card.style.setProperty('--rx',((.5-y)*7).toFixed(2)+'deg');
     card.style.setProperty('--mx',(x*100)+'%');card.style.setProperty('--my',(y*100)+'%')});
    card.addEventListener('pointerleave',function(){card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')})})}
+ wireCollection();
  on('[data-go]',function(el){go(el.dataset.go)});
  on('[data-act]',function(el){var a=el.dataset.act;
   if(a==='addPatient')addPatientModal();else if(a==='book')bookApptModal();
