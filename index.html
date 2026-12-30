@@ -533,6 +533,25 @@ html[data-theme="dark"] .doc-mini .today-n b{color:#5EEAD4}
  .tl-time{flex-basis:64px}
 }
 @media(prefers-reduced-motion:reduce){.orbit-aurora,.orbit-sheen,.hero-date .dot,.tl-item.wait .tl-dot i{animation:none!important}}
+/* ===== Dashboard basics restored: KPI + ajker list + doctor load + chhoto collection summary ===== */
+.tl-item.done .tl-dot{border-color:var(--suc)}.tl-item.done .tl-dot i{background:var(--suc)}
+.tl-item.cancel .tl-dot{border-color:var(--dan)}.tl-item.cancel .tl-dot i{background:var(--dan)}
+.tl-item .tl-who{flex:1;min-width:0}.tl-item .tl-who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-item .tl-who small{display:block;color:var(--tl);font-size:12.5px;line-height:1.4}
+.coll-sum{display:flex;flex-direction:column;gap:14px}
+.coll-row{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:15px;border:1px solid var(--bds);background:var(--mutedbg)}
+html[data-theme="dark"] .coll-row{background:rgb(255 255 255/.045);border-color:rgb(255 255 255/.08)}
+.coll-row .dot{width:11px;height:11px;border-radius:4px;flex:0 0 11px}
+.coll-row small{display:block;color:var(--tl);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.coll-row b{font-family:"Inter Tight";font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.coll-row .coll-note{margin-left:auto;text-align:right;color:var(--tl);font-size:12px;min-width:0}
+.coll-rate small{display:flex;justify-content:space-between;color:var(--tm);font-size:12.5px;font-weight:600;margin-bottom:6px}
+.coll-rate small b{color:var(--t);font-family:"Inter Tight"}
+.coll-rate .track{display:block;height:9px;border-radius:99px;background:var(--mutedbg);overflow:hidden}
+.coll-rate .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#14B8A6,#2DD4BF 55%,var(--gold2));animation:ccGrow 1s cubic-bezier(.22,1,.36,1) both}
+.coll-sum .btn{justify-content:center;width:100%}
+@media(max-width:640px){.coll-row b{font-size:18px}.coll-row .coll-note{display:none}.tl-item{gap:9px}}
+@media(prefers-reduced-motion:reduce){.coll-rate .track i{animation:none}}
 </style></head>
 <body>
 <div class="shell">
@@ -1091,9 +1110,35 @@ function orbitHero(sched,due,income,waiting){
 PAGES.dashboard=function(){
  var sched=DB.appts.filter(function(a){return a.status==='scheduled'||a.status==='waiting'}).length;
  var waiting=DB.appts.filter(function(a){return a.status==='waiting'}).length;
+ var done=DB.appts.filter(function(a){return a.status==='completed'}).length;
  var due=DB.bills.reduce(function(s,b){return s+billDue(b)},0);
  var income=DB.bills.reduce(function(s,b){return s+b.paid},0);
- return maintNote()+orbitHero(sched,due,income,waiting)};
+ var billed=income+due,collectPct=billed?income/billed*100:100;
+ var seenToday=DB.patients.filter(function(p){return p.last==='Today'}).length;
+ var kpis='<section class="kpis">'
+  +kpiDash('i-suc','patients','Total Patients','<span class="pill up">active records</span>',DB.patients.length,'Ajke seen <b>'+seenToday+'</b> jon','#10B981',DB.patients.length?seenToday/DB.patients.length*100:0)
+  +kpiDash('i-pri','calendar','Appointments','<span class="pill flat">today</span>',DB.appts.length,'Done '+done+' · waiting '+waiting+' · baki '+sched,'#2563EB',DB.appts.length?done/DB.appts.length*100:0)
+  +kpiDash('i-teal','money','Collected','<span class="pill up">receipts</span>',taka(income),'Mot bill <b>'+taka(billed)+'</b>','#0E9594',collectPct)
+  +kpiDash('i-org','clock','Pending Due','<span class="pill warn">follow up</span>',taka(due),'Collection rate <b>'+Math.round(collectPct)+'%</b>','#F97316',collectPct)
+  +'</section>';
+ var todayList=DB.appts.slice(0,6).map(function(a){var p=pat(a.pno),t=a.time.split(' ');
+   var cls=a.status==='waiting'?' wait':(a.status==='completed'?' done':(a.status==='cancelled'||a.status==='noshow'?' cancel':''));
+   return '<div class="tl-item'+cls+'"><span class="tl-dot"><i></i></span>'
+   +'<div class="tl-time"><b>'+esc(t[0])+'</b><small>'+esc(t[1]||'')+' · '+esc(a.branch)+'</small></div>'
+   +'<div class="tl-who"><b>'+esc(p.name)+'</b><small>'+esc(a.treatment)+' · '+esc(a.doctor)+'</small></div>'+stPill(a.status)+'</div>'}).join('')
+  ||'<p class="empty">Ajke kono appointment nai.</p>';
+ var collSum='<div class="coll-sum">'
+  +'<div class="coll-row"><span class="dot" style="background:linear-gradient(140deg,#2DD4BF,#0B6E6E)"></span><span><small>Collected</small><b>'+taka(income)+'</b></span><span class="coll-note">'+DB.bills.length+' ta receipt</span></div>'
+  +'<div class="coll-row"><span class="dot" style="background:linear-gradient(140deg,#FBBF24,#F97316)"></span><span><small>Due baki</small><b>'+taka(due)+'</b></span><span class="coll-note">follow up dorkar</span></div>'
+  +'<div class="coll-rate"><small><span>Collection rate</span><b>'+Math.round(collectPct)+'%</b></small><span class="track"><i style="width:'+Math.round(collectPct)+'%"></i></span></div>'
+  +'<button class="btn primary" data-go="collection">'+ic('collection')+'Collection Chart dekho</button></div>';
+ var docStrip=DOCTORS.map(function(d,i){var load=DB.appts.filter(function(a){return d.n.indexOf(a.doctor)===0}).length;
+  var doneN=DB.appts.filter(function(a){return d.n.indexOf(a.doctor)===0&&a.status==='completed'}).length;
+  return '<div class="doc-mini">'+ava(d.n,i)+'<div style="min-width:0"><b>'+esc(d.n)+'</b><small>'+esc(d.r)+' · '+esc(d.b)+(load?' · '+doneN+' done':'')+'</small></div><div class="today-n"><b>'+load+'</b><small>today</small></div></div>'}).join('');
+ return maintNote()+orbitHero(sched,due,income,waiting)+kpis
+  +'<section class="grid"><div class="card dash-card" style="--kc:#2563EB"><div class="card-head"><div><h2>Today’s Appointments</h2><p class="card-sub">Dui branch miliye · '+done+' completed · '+waiting+' waiting · mot '+DB.appts.length+'</p></div><button class="btn sm" data-go="appointments">View all</button></div><div class="timeline">'+todayList+'</div></div>'
+  +'<div class="card dash-card" style="--kc:#0E9594"><div class="card-head"><div><h2>Collection Summary</h2><p class="card-sub">Ajker taka-posha ek nojore</p></div></div>'+collSum+'</div></section>'
+  +'<div class="card dash-card" style="--kc:#EC4899"><div class="card-head"><div><h2>Doctor Team — Ajker Load</h2><p class="card-sub">Chowrahas Mor + Daulatpur</p></div><button class="btn sm" data-go="doctors">All doctors</button></div><div class="doc-strip">'+docStrip+'</div></div>'};
 PAGES.appointments=function(){
  var rows=DB.appts.filter(function(a){return(!apptBranch||a.branch===apptBranch)&&(!apptStatus||a.status===apptStatus)});
  return hero('Schedule','Appointments','Lifecycle shoho: Scheduled → Waiting → Completed / Cancelled / No-Show. Status bodlano sob ekhan thekei.',
