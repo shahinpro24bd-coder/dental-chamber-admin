@@ -3048,22 +3048,62 @@ function agRange(from,to){
   bill:visits.reduce(function(s,v){return s+vTotal(v)},0),
   collected:pays.reduce(function(s,p){return s+(+p.x.amount||0)},0),
   rx:(DB.prescriptions||[]).filter(function(r){return r.date>=from&&r.date<=to}).length}}
-function agSummary(from,to,label){
+function agDate(iso,roman){if(!iso)return '';
+ if(!roman)return dateWords(iso);
+ var q=String(iso).split('-');if(q.length!==3)return iso;
+ var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ return (+q[2])+' '+months[+q[1]-1]+' '+q[0]}
+function agScope(low,q){
+ var today=todayISO(),specific=agParseDate(q);
+ if(specific)return{from:specific,to:specific,single:true,
+  bn:agDate(specific),rm:agDate(specific,true)};
+ var m;
+ if(/(agami|next|আগামী|পরের)\s*(7|৭)\s*(din|দিন|days?)/.test(low)||/(agami|next)\s*(soptaho|week)/.test(low))
+  return{from:today,to:isoOffset(6),bn:'আগামী ৭ দিনে',rm:'agami 7 din e'};
+ if(/(agami|next|আগামী|পরের)\s*(30|৩০)\s*(din|দিন|days?)/.test(low))
+  return{from:today,to:isoOffset(29),bn:'আগামী ৩০ দিনে',rm:'agami 30 din e'};
+ if(/(goto|last|গত)\s*(7|৭)\s*(din|দিন|days?)/.test(low)||/(7|৭)\s*(din|দিন)\s*(e|er|আগে)/.test(low)&&/(goto|গত|last)/.test(low))
+  return{from:isoOffset(-6),to:today,bn:'গত ৭ দিনে',rm:'goto 7 din e'};
+ if(/(goto|last|গত)\s*(30|৩০)\s*(din|দিন|days?)/.test(low))
+  return{from:isoOffset(-29),to:today,bn:'গত ৩০ দিনে',rm:'goto 30 din e'};
+ if(/(ei|এই)\s*(mash|mas|মাস)/.test(low)||/this month/.test(low)){
+  var d=new Date();
+  return{from:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01',to:today,
+   bn:'এই মাসে (১ তারিখ থেকে আজ পর্যন্ত)',rm:'ei mash e (1 tarikh theke aj porjonto)'}}
+ if(/(goto|গত|last)\s*(mash|mas|মাস|month)/.test(low)){
+  var d2=new Date();d2.setDate(1);d2.setMonth(d2.getMonth()-1);
+  var last=new Date(d2.getFullYear(),d2.getMonth()+1,0);
+  var f=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  return{from:f(d2),to:f(last),bn:'গত মাসে',rm:'goto mash e'}}
+ if(/gotokal|গতকাল|yesterday/.test(low))
+  return{from:isoOffset(-1),to:isoOffset(-1),single:true,bn:'গতকাল ('+agDate(isoOffset(-1))+')',rm:'gotokal ('+agDate(isoOffset(-1),true)+')'};
+ if(/porshu|পরশু|day after tomorrow/.test(low))
+  return{from:isoOffset(2),to:isoOffset(2),single:true,bn:'পরশু ('+agDate(isoOffset(2))+')',rm:'porshu ('+agDate(isoOffset(2),true)+')'};
+ if(/agamikal|আগামীকাল|kalke|কালকে|tomorrow/.test(low)||/(^|[^a-z])kal([^a-z]|$)/.test(low))
+  return{from:isoOffset(1),to:isoOffset(1),single:true,bn:'আগামীকাল ('+agDate(isoOffset(1))+')',rm:'kalke ('+agDate(isoOffset(1),true)+')'};
+ if(/ajke|ajker|আজকে|আজকের|আজ|today/.test(low))
+  return{from:today,to:today,single:true,bn:'আজকে ('+agDate(today)+')',rm:'ajke ('+agDate(today,true)+')'};
+ return null}
+function agSummary(from,to,label,roman){
  var r=agRange(from,to);
- var lines=['📋 '+label+' ('+(from===to?dateWords(from):dateWords(from)+' — '+dateWords(to))+')',
-  '• রোগী/Visit: '+r.visits.length+' জন',
-  '• Appointment: মোট '+r.appts.length+'টা — কনফার্ম '+r.byStatus.confirmed+', এসেছে '+r.byStatus.came
-   +', ক্যান্সেল '+r.byStatus.cancelled+', আসেনি '+r.byStatus.noshow+', অপেক্ষায় '+r.byStatus.pending,
-  '• বিল হয়েছে: '+taka(r.bill),
-  '• টাকা জমা হয়েছে: '+taka(r.collected)+' ('+r.pays.length+'টা জমা'
-   +(Object.keys(r.byMethod).length?' — '+Object.keys(r.byMethod).map(function(m){return m+' '+taka(r.byMethod[m])}).join(', '):'')+')',
-  '• প্রেসক্রিপশন: '+r.rx+'টা'];
+ var when=from===to?agDate(from,roman):agDate(from,roman)+' — '+agDate(to,roman);
+ var uniq={};r.visits.forEach(function(v){uniq[v.pno]=1});
+ var lines=[];
+ if(roman){
+  lines.push(label+' ('+when+') hisab ta record theke dekhe boltesi:');
+  lines.push('Rogi/visit: '+r.visits.length+' jon'+(Object.keys(uniq).length!==r.visits.length?' ('+Object.keys(uniq).length+' jon alada rogi)':'')+'. Bill hoise '+taka(r.bill)+', joma hoise '+taka(r.collected)+' ('+r.pays.length+' ta joma'+(Object.keys(r.byMethod).length?' — '+Object.keys(r.byMethod).map(function(m){return m+' '+taka(r.byMethod[m])}).join(', '):'')+').');
+  lines.push('Appointment: mot '+r.appts.length+' ta — confirm '+r.byStatus.confirmed+', esheche '+r.byStatus.came+', cancel '+r.byStatus.cancelled+', asheni '+r.byStatus.noshow+', opekkhay '+r.byStatus.pending+'. Prescription: '+r.rx+' ta.');
+ }else{
+  lines.push(label+' ('+when+') হিসাবটা record থেকে দেখে বলছি:');
+  lines.push('রোগী/Visit: '+r.visits.length+' জন'+(Object.keys(uniq).length!==r.visits.length?' ('+Object.keys(uniq).length+' জন আলাদা রোগী)':'')+'। বিল হয়েছে '+taka(r.bill)+', জমা হয়েছে '+taka(r.collected)+' ('+r.pays.length+'টা জমা'+(Object.keys(r.byMethod).length?' — '+Object.keys(r.byMethod).map(function(m){return m+' '+taka(r.byMethod[m])}).join(', '):'')+')।');
+  lines.push('Appointment: মোট '+r.appts.length+'টা — কনফার্ম '+r.byStatus.confirmed+', এসেছে '+r.byStatus.came+', ক্যান্সেল '+r.byStatus.cancelled+', আসেনি '+r.byStatus.noshow+', অপেক্ষায় '+r.byStatus.pending+'। প্রেসক্রিপশন: '+r.rx+'টা।');
+ }
  if(r.appts.length&&from===to){
-  lines.push('Appointment-এর রোগীরা:');
+  lines.push(roman?'Appointment er rogira:':'Appointment-এর রোগীরা:');
   r.appts.forEach(function(v){var p=pat(v.pno);
-   lines.push('  - '+p.name+' ('+p.phone+') — '+FU_LABELS[fuStatus(v)]+(vDue(v)>0?', বাকি '+taka(vDue(v)):''))})}
+   lines.push('  - '+p.name+' ('+p.phone+') — '+FU_LABELS[fuStatus(v)]+(vDue(v)>0?', '+(roman?'baki ':'বাকি ')+taka(vDue(v)):'') )})}
  if(r.pays.length&&from===to){
-  lines.push('জমার বিবরণ:');
+  lines.push(roman?'Jomar biboron:':'জমার বিবরণ:');
   r.pays.forEach(function(p){lines.push('  - '+pat(p.v.pno).name+': '+taka(p.x.amount)+' ('+(p.x.method||'Cash')+')')})}
  return lines.join('\n')}
 function agBnNum(s){
@@ -3083,56 +3123,176 @@ function agParseDate(q){
   var re=new RegExp('(\\d{1,2})\\s*'+name+'(?:\\s*(\\d{4}))?');
   var mm=low.match(re);
   if(mm){var y=mm[2]||new Date().getFullYear();
-   return y+'-'+String(months[name]).padStart(2,'0')+'-'+mm[1].padStart(2,'0')}}
+   return y+'-'+String(months[name]).padStart(2,'0')+'-'+mm[1].padStart(2,'0')}
+  var re2=new RegExp(name+'\\s*(\\d{1,2})(?:\\s*,?\\s*(\\d{4}))?');
+  var mm2=low.match(re2);
+  if(mm2){var y2=mm2[2]||new Date().getFullYear();
+   return y2+'-'+String(months[name]).padStart(2,'0')+'-'+mm2[1].padStart(2,'0')}}
+ m=low.match(/(\d{1,2})\s*(tarikh|তারিখ)/);
+ if(m){var now=new Date();
+  return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+m[1].padStart(2,'0')}
  return null}
+function agFindPatient(low){
+ var best=null,bestScore=0;
+ (DB.patients||[]).forEach(function(p){
+  var name=String(p.name||'').toLowerCase(),score=0;
+  if(name&&low.indexOf(name)>-1)score=10;
+  name.split(/\s+/).forEach(function(tok){
+   if(tok.length>=3&&low.indexOf(tok)>-1)score=Math.max(score,tok.length)});
+  if(score>bestScore){bestScore=score;best=p}});
+ return bestScore>=3?best:null}
+function agPatientAnswer(p,roman){
+ ensureVisits();
+ var vs=patVisits(p.no).slice().sort(function(a,b){return a.date<b.date?1:-1});
+ var bill=vs.reduce(function(s,v){return s+vTotal(v)},0);
+ var paid=vs.reduce(function(s,v){return s+vPaid(v)},0);
+ var due=Math.max(0,bill-paid),nx=patNext(p.no);
+ var rxs=(DB.prescriptions||[]).filter(function(r){return r.pno===p.no});
+ var lines=[];
+ if(roman){
+  lines.push(p.name+' ('+p.no+', '+p.phone+') er record dekhe boltesi:');
+  lines.push('Mot visit '+vs.length+' ta. Bill hoise '+taka(bill)+', joma dise '+taka(paid)+', '+(due>0?'ekhono baki ache '+taka(due)+'.':'baki nai, bill porishodh hoise.'));
+  if(vs.length)lines.push('Shesh visit: '+agDate(vs[0].date,true)+(vs[0].problem?' — '+vs[0].problem:'')+(vs[0].treatments.length?' ('+vs[0].treatments.map(function(t){return t.name}).join(', ')+')':'')+'.');
+  lines.push(nx?'Next appointment: '+agDate(nx,true)+(nx<todayISO()?' — tarikh periye geche, miss hoise.':'.'):'Next appointment er tarikh deya nai.');
+  if(rxs.length)lines.push('Prescription: '+rxs.length+' ta, shesh ta '+agDate(rxs[0].date,true)+'.');
+ }else{
+  lines.push(p.name+' ('+p.no+', '+p.phone+')-এর record দেখে বলছি:');
+  lines.push('মোট visit '+vs.length+'টা। বিল হয়েছে '+taka(bill)+', জমা দিয়েছে '+taka(paid)+', '+(due>0?'এখনো বাকি আছে '+taka(due)+'।':'বাকি নেই, বিল পরিশোধ হয়েছে।'));
+  if(vs.length)lines.push('শেষ visit: '+agDate(vs[0].date)+(vs[0].problem?' — '+vs[0].problem:'')+(vs[0].treatments.length?' ('+vs[0].treatments.map(function(t){return t.name}).join(', ')+')':'')+'।');
+  lines.push(nx?'পরের appointment: '+agDate(nx)+(nx<todayISO()?' — তারিখ পেরিয়ে গেছে, মিস হয়েছে।':'।'):'পরের appointment-এর তারিখ দেওয়া নেই।');
+  if(rxs.length)lines.push('প্রেসক্রিপশন: '+rxs.length+'টা, শেষটা '+agDate(rxs[0].date)+'।');
+ }
+ return lines.join('\n')}
 function agAnswer(raw){
  var q=String(raw||'').trim();
  var low=agBnNum(q.toLowerCase());
+ var roman=!/[ঀ-৿]/.test(q);
  var today=todayISO();
- var portalWords=['appointment','অ্যাপয়েন্টমেন্ট','এপয়েন্টমেন্ট','confirm','কনফার্ম','cancel','ক্যান্সেল','টাকা','taka','জমা','joma',
-  'বিল','bill','বাকি','baki','due','রোগী','rogi','patient','visit','হিসাব','hisab','প্রেসক্রিপশন','prescription','আজ','ajke','today',
-  'গতকাল','gotokal','কাল','আগামীকাল','record','রেকর্ড','মোট','mot','total','কত','koto','collection','আয়','income','এসেছে','আসেনি'];
- var isPortal=portalWords.some(function(w){return low.indexOf(w)>-1})||!!agParseDate(q);
- if(!isPortal)return 'আমি শুধু এই Portal-এর record-এর হিসাব দিতে পারি — বাইরের কোনো কথা বলি না।\n'
-  +'জিজ্ঞেস করুন যেমন: "আজকে appointment কতগুলা?", "আজকে কত টাকা জমা হইছে?", "গতকালের হিসাব দাও", "গত ৭ দিনের হিসাব", "৫ জানুয়ারি ২০২৭-এর record দাও", "মোট বাকি কত?"';
- if(/মোট বাকি|mot baki|total due|সব বাকি/.test(low)){
-  ensureVisits();
-  var dueVisits=DB.visits.filter(function(v){return vDue(v)>0});
+ ensureVisits();
+ var has=function(list){return list.some(function(w){return low.indexOf(w)>-1})};
+ /* greeting / thanks / help — manusher moto kotha */
+ if(/assalamu|আসসালামু|salam|সালাম/.test(low))
+  return roman?'Walaikum assalam! Ami portal er record dekhe hisab bolte pari. Bolun to, ki jante chan — ajker rogi, joma, baki, naki kalke appointment kar kar?'
+   :'ওয়ালাইকুম আসসালাম! আমি portal-এর record দেখে হিসাব বলতে পারি। বলুন তো, কি জানতে চান — আজকের রোগী, জমা, বাকি, নাকি কালকে appointment কার কার?';
+ if(/^(hi|hello|hey|হাই|হ্যালো)\b/.test(low)||/kemon acho|কেমন আছ|how are you/.test(low))
+  return roman?'Hello! Ami valo achi, dhonnobad. Portal er record niye ki jante chan? Jemon: "ajke koyjon rogi?", "kar kar baki ache?", "kalke appointment koyta?"'
+   :'হ্যালো! আমি ভালো আছি, ধন্যবাদ। Portal-এর record নিয়ে কি জানতে চান? যেমন: “আজকে কয়জন রোগী?”, “কার কার বাকি আছে?”, “কালকে appointment কয়টা?”';
+ if(/dhonnobad|ধন্যবাদ|thank/.test(low))
+  return roman?'Apnakeo dhonnobad! Aro kichu jante chaile bolun, record dekhe bole dibo.'
+   :'আপনাকেও ধন্যবাদ! আরও কিছু জানতে চাইলে বলুন, record দেখে বলে দেব।';
+ if(/^(help|সাহায্য|ki ki paro|কি কি পারো|tumi ke|তুমি কে)/.test(low))
+  return roman?'Ami ei portal er record-keeper. Rogi, visit, appointment, joma, baki, prescription — sob record search kore hisab boli. Ami paid AI na, free system — tai number gula record er sathe hubehu mile. Jiggasa korun jemon: "ajker joma koto?", "nayim er baki koto?", "ei mash e collection koto?"'
+   :'আমি এই portal-এর record-keeper। রোগী, visit, appointment, জমা, বাকি, প্রেসক্রিপশন — সব record search করে হিসাব বলি। আমি paid AI না, free system — তাই সংখ্যাগুলো record-এর সাথে হুবহু মেলে। জিজ্ঞেস করুন যেমন: “আজকের জমা কত?”, “কার কার বাকি আছে?”, “এই মাসে collection কত?”';
+ if(/weather|abhawa|আবহাওয়া|cricket|football|news|খবর|khela|খেলা|movie|gan|গান|recipe|ranna/.test(low))
+  return roman?'Eta to portal er baire er kotha — ami shudhu chamber er record niye bolte pari. Jiggasa korun jemon: "ajke koyjon rogi?", "kar kar baki ache?", "kalke appointment koyta?"'
+   :'এটা তো portal-এর বাইরের কথা — আমি শুধু চেম্বারের record নিয়ে বলতে পারি। জিজ্ঞেস করুন যেমন: “আজকে কয়জন রোগী?”, “কার কার বাকি আছে?”, “কালকে appointment কয়টা?”';
+ /* patient naam search */
+ var named=agFindPatient(low);
+ if(named)return agPatientAnswer(named,roman);
+ var scope=agScope(low,q);
+ var whenBn=scope?scope.bn:'আজকে ('+agDate(today)+')';
+ var whenRm=scope?scope.rm:'ajke ('+agDate(today,true)+')';
+ var from=scope?scope.from:today,to=scope?scope.to:today;
+ var r=agRange(from,to);
+ var isDue=has(['baki','বাকি','due','পাওনা','paona']);
+ var isAppt=has(['appointment','অ্যাপয়েন্টমেন্ট','এপয়েন্টমেন্ট','confirm','কনফার্ম','cancel','ক্যান্সেল','noshow','আসেনি','এসেছে','asbe','আসবে','next visit','porer visit','পরের visit','upcoming']);
+ var isJoma=has(['joma','জমা','collection','collected','income','আয়','taka uth','টাকা উঠ']);
+ var isBill=has(['bill','বিল']);
+ var isRx=has(['prescription','প্রেসক্রিপশন','ওষুধ','oshudh']);
+ var isRogi=has(['rogi','রোগী','patient','koyjon','কয়জন','কতজন','ashche','এসেছে','esech']);
+ var isHisab=has(['hisab','হিসাব','record','রেকর্ড','summary','সারাংশ']);
+ var isMot=has(['mot','মোট','total','sob miliye','সব মিলিয়ে']);
+ var explicitAppt=has(['appointment','অ্যাপয়েন্টমেন্ট','এপয়েন্টমেন্ট','confirm','কনফার্ম','cancel','ক্যান্সেল','next visit','porer visit','পরের visit','upcoming']);
+ if(isRogi&&!explicitAppt)isAppt=false;
+ /* baki / due list */
+ if(isDue){
+  var dueVisits=DB.visits.filter(function(v){return vDue(v)>0})
+   .sort(function(a,b){return vDue(b)-vDue(a)});
   var totalDue=dueVisits.reduce(function(s,v){return s+vDue(v)},0);
-  var out=['💰 মোট বাকি: '+taka(totalDue)+' ('+dueVisits.length+'টা visit-এ)'];
-  dueVisits.sort(function(a,b){return vDue(b)-vDue(a)}).slice(0,20).forEach(function(v){
-   var p=pat(v.pno);out.push('  - '+p.name+' ('+p.phone+'): '+taka(vDue(v)))});
-  if(dueVisits.length>20)out.push('  …আরও '+(dueVisits.length-20)+'টা');
+  if(!dueVisits.length)return roman?'Valo khobor — ekhon karor taka baki nai. Sob bill porishodh.':'ভালো খবর — এখন কারো টাকা বাকি নেই। সব বিল পরিশোধ।';
+  var byPat={};
+  dueVisits.forEach(function(v){byPat[v.pno]=(byPat[v.pno]||0)+vDue(v)});
+  var patList=Object.keys(byPat).sort(function(a,b){return byPat[b]-byPat[a]});
+  var out=[roman?'Record dekhe boltesi — mot baki ache '+taka(totalDue)+', '+patList.length+' jon rogir kache. Sobcheye beshi baki '+pat(patList[0]).name+' er: '+taka(byPat[patList[0]])+'.'
+    :'Record দেখে বলছি — মোট বাকি আছে '+taka(totalDue)+', '+patList.length+' জন রোগীর কাছে। সবচেয়ে বেশি বাকি '+pat(patList[0]).name+'-এর: '+taka(byPat[patList[0]])+'।'];
+  patList.slice(0,20).forEach(function(no){var p=pat(no);
+   out.push('  - '+p.name+' ('+p.phone+'): '+taka(byPat[no]))});
+  if(patList.length>20)out.push(roman?'  …aro '+(patList.length-20)+' jon':'  …আরও '+(patList.length-20)+' জন');
   return out.join('\n')}
- if(/মোট রোগী|mot rogi|total patient|কতজন রোগী|কয়জন রোগী/.test(low))
-  return '👥 Portal-এ মোট রোগী: '+(DB.patients||[]).length+' জন, মোট visit: '+(DB.visits||[]).length+'টা, মোট প্রেসক্রিপশন: '+(DB.prescriptions||[]).length+'টা।';
- var specific=agParseDate(q);
- if(specific){
-  var logThatDay=agLog().filter(function(e){return e.date===specific});
-  var ans=agSummary(specific,specific,'ওই তারিখের হিসাব');
-  if(logThatDay.length)ans+='\n\n🕘 ওই দিন Portal-এ যা যা হয়েছে ('+logThatDay.length+'টা record):\n'
-   +logThatDay.map(function(e){return '  '+e.at.slice(11)+' — '+e.text}).join('\n');
+ /* next visit / upcoming list (scope na thakle) */
+ if(isAppt&&!scope&&has(['next','porer','পরের','upcoming','agami','আগামী','kar kar','কার কার'])){
+  var up=DB.visits.filter(fuActive).sort(function(a,b){return a.nextDate<b.nextDate?-1:1});
+  var overdue=up.filter(function(v){return v.nextDate<today});
+  var future=up.filter(function(v){return v.nextDate>=today});
+  if(!up.length)return roman?'Ekhon karo next appointment er tarikh deya nai.':'এখন কারো পরের appointment-এর তারিখ দেওয়া নেই।';
+  var lines2=[roman?'Next appointment gula tarikh onujayi sajiye dilam — mot '+up.length+' ta'+(overdue.length?', tar moddhe '+overdue.length+' ta miss hoise (tarikh periye geche)':'')+':'
+    :'পরের appointment-গুলো তারিখ অনুযায়ী সাজিয়ে দিলাম — মোট '+up.length+'টা'+(overdue.length?', তার মধ্যে '+overdue.length+'টা মিস হয়েছে (তারিখ পেরিয়ে গেছে)':'')+':'];
+  up.slice(0,20).forEach(function(v){var p=pat(v.pno);
+   lines2.push('  - '+agDate(v.nextDate,roman)+': '+p.name+' ('+p.phone+') — '+FU_LABELS[fuStatus(v)]
+    +(v.nextDate<today?(roman?', miss hoise':', মিস হয়েছে'):'')
+    +(vDue(v)>0?', '+(roman?'baki ':'বাকি ')+taka(vDue(v)):''))});
+  if(up.length>20)lines2.push(roman?'  …aro '+(up.length-20)+' ta':'  …আরও '+(up.length-20)+'টা');
+  return lines2.join('\n')}
+ /* appointment count scope onujayi */
+ if(isAppt){
+  var lines3=[];
+  if(roman){
+   lines3.push(whenRm+' appointment ache mot '+r.appts.length+' ta — confirm '+r.byStatus.confirmed+', esheche '+r.byStatus.came+', cancel '+r.byStatus.cancelled+', asheni '+r.byStatus.noshow+', opekkhay '+r.byStatus.pending+'.');
+   if(!r.appts.length)lines3.push('Oi din karo appointment er tarikh deya nai record e.');
+  }else{
+   lines3.push(whenBn+' appointment আছে মোট '+r.appts.length+'টা — কনফার্ম '+r.byStatus.confirmed+', এসেছে '+r.byStatus.came+', ক্যান্সেল '+r.byStatus.cancelled+', আসেনি '+r.byStatus.noshow+', অপেক্ষায় '+r.byStatus.pending+'।');
+   if(!r.appts.length)lines3.push('ওই দিন কারো appointment-এর তারিখ দেওয়া নেই record-এ।');
+  }
+  r.appts.slice(0,20).forEach(function(v){var p=pat(v.pno);
+   lines3.push('  - '+(from!==to?agDate(v.nextDate,roman)+': ':'')+p.name+' ('+p.phone+') — '+FU_LABELS[fuStatus(v)]
+    +(vDue(v)>0?', '+(roman?'baki ':'বাকি ')+taka(vDue(v)):''))});
+  return lines3.join('\n')}
+ /* joma / collection */
+ if(isJoma){
+  var methodTxt=Object.keys(r.byMethod).length?' ('+Object.keys(r.byMethod).map(function(m){return m+' '+taka(r.byMethod[m])}).join(', ')+')':'';
+  var out2=[roman?whenRm+' joma hoise mot '+taka(r.collected)+' — '+r.pays.length+' ta joma'+methodTxt+'.'
+    :whenBn+' জমা হয়েছে মোট '+taka(r.collected)+' — '+r.pays.length+'টা জমা'+methodTxt+'।'];
+  if(r.pays.length&&from===to)r.pays.forEach(function(p){
+   out2.push('  - '+pat(p.v.pno).name+': '+taka(p.x.amount)+' ('+(p.x.method||'Cash')+')')});
+  if(!r.pays.length)out2.push(roman?'Oi somoy e kono joma record hoyni.':'ওই সময়ে কোনো জমা record হয়নি।');
+  return out2.join('\n')}
+ /* bill */
+ if(isBill)
+  return roman?whenRm+' bill hoise mot '+taka(r.bill)+' ('+r.visits.length+' ta visit e). Joma hoise '+taka(r.collected)+'.'
+   :whenBn+' বিল হয়েছে মোট '+taka(r.bill)+' ('+r.visits.length+'টা visit-এ)। জমা হয়েছে '+taka(r.collected)+'।';
+ /* prescription */
+ if(isRx){
+  if(scope)return roman?whenRm+' prescription lekha hoise '+r.rx+' ta. Portal e mot prescription '+(DB.prescriptions||[]).length+' ta.'
+   :whenBn+' প্রেসক্রিপশন লেখা হয়েছে '+r.rx+'টা। Portal-এ মোট প্রেসক্রিপশন '+(DB.prescriptions||[]).length+'টা।';
+  return roman?'Portal e mot prescription ache '+(DB.prescriptions||[]).length+' ta. Ajke lekha hoise '+agRange(today,today).rx+' ta.'
+   :'Portal-এ মোট প্রেসক্রিপশন আছে '+(DB.prescriptions||[]).length+'টা। আজকে লেখা হয়েছে '+agRange(today,today).rx+'টা।'}
+ /* rogi count */
+ if(isRogi){
+  if(scope){
+   var uniq2={};r.visits.forEach(function(v){uniq2[v.pno]=1});
+   return roman?whenRm+' rogi esheche '+r.visits.length+' jon'+(Object.keys(uniq2).length!==r.visits.length?' ('+Object.keys(uniq2).length+' jon alada rogi)':'')+'. Bill '+taka(r.bill)+', joma '+taka(r.collected)+'.'
+    :whenBn+' রোগী এসেছে '+r.visits.length+' জন'+(Object.keys(uniq2).length!==r.visits.length?' ('+Object.keys(uniq2).length+' জন আলাদা রোগী)':'')+'। বিল '+taka(r.bill)+', জমা '+taka(r.collected)+'।'}
+  return roman?'Portal e mot rogi ache '+(DB.patients||[]).length+' jon, mot visit '+(DB.visits||[]).length+' ta. Ajke esheche '+agRange(today,today).visits.length+' jon.'
+   :'Portal-এ মোট রোগী আছে '+(DB.patients||[]).length+' জন, মোট visit '+(DB.visits||[]).length+'টা। আজকে এসেছে '+agRange(today,today).visits.length+' জন।'}
+ /* hisab / record / scope-only */
+ if(isHisab||scope){
+  var labelBn=scope?(scope.single?'ওই দিনের':'ওই সময়ের'):'আজকের';
+  var labelRm=scope?(scope.single?'Oi diner':'Oi somoyer'):'Ajker';
+  var ans=agSummary(from,to,roman?labelRm:labelBn,roman);
+  if(scope&&scope.single){
+   var logThatDay=agLog().filter(function(e){return e.date===from});
+   if(logThatDay.length)ans+='\n\n'+(roman?'Oi din portal e ja ja hoise ('+logThatDay.length+' ta record):':'ওই দিন portal-এ যা যা হয়েছে ('+logThatDay.length+'টা record):')+'\n'
+    +logThatDay.map(function(e){return '  '+e.at.slice(11)+' — '+e.text}).join('\n')}
   return ans}
- if(/গত\s*৭|গত 7|last 7|৭ দিন|7 din|সপ্তাহ/.test(low))
-  return agSummary(isoOffset(-6),today,'গত ৭ দিনের হিসাব');
- if(/গত\s*৩০|গত 30|last 30|৩০ দিন|30 din|এক মাস|1 mas|গত মাস/.test(low))
-  return agSummary(isoOffset(-29),today,'গত ৩০ দিনের হিসাব');
- if(/এই মাস|ei mas|this month/.test(low)){
-  var d=new Date();
-  return agSummary(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01',today,'এই মাসের হিসাব')}
- if(/গতকাল|gotokal|yesterday/.test(low))
-  return agSummary(isoOffset(-1),isoOffset(-1),'গতকালের হিসাব');
- if(/আগামীকাল|agamikal|tomorrow/.test(low))
-  return agSummary(isoOffset(1),isoOffset(1),'আগামীকালের appointment');
- if(/পরশু|porshu/.test(low))
-  return agSummary(isoOffset(2),isoOffset(2),'পরশুর appointment');
- return agSummary(today,today,'আজকের হিসাব')}
-var agChat=[{who:'agent',text:'আসসালামু আলাইকুম। আমি এই Portal-এর AI Agent — Portal-এ যা যা হয়, সব record আমি রাখি। আজকের, গতকালের, গত ৭/৩০ দিনের বা যেকোনো তারিখের হিসাব জিজ্ঞেস করুন। বাইরের কোনো কথা আমি বলি না।'}];
+ /* outside question — refuse, friendly */
+ return roman?'Eta to portal er baire er kotha — ami shudhu chamber er record niye bolte pari. Jiggasa korun jemon: "ajke koyjon rogi?", "kar kar baki ache?", "kalke appointment koyta?", ba kono rogir naam dhore "nayim er baki koto?"'
+  :'এটা তো portal-এর বাইরের কথা — আমি শুধু চেম্বারের record নিয়ে বলতে পারি। জিজ্ঞেস করুন যেমন: “আজকে কয়জন রোগী?”, “কার কার বাকি আছে?”, “কালকে appointment কয়টা?”, বা কোনো রোগীর নাম ধরে “কার বাকি কত?”'}
+var agChat=[{who:'agent',text:'আসসালামু আলাইকুম! আমি এই Portal-এর record-keeper — রোগীর নাম, তারিখ, বাকি, appointment, জমা, যেটাই জিজ্ঞেস করুন, record search করে মানুষের মতো করে বলে দেব। আমি paid AI না, free system — তাই সংখ্যাগুলো record-এর সাথে হুবহু মিলবে। যেমন জিজ্ঞেস করুন: “আজকে কয়জন রোগী?”, “কার কার বাকি আছে?”, “কালকে appointment কয়টা?”'}];
 PAGES.aiagent=function(){
  ensureVisits();
- var quick=['আজকের হিসাব','আজকে appointment কতগুলা?','আজকে কত টাকা জমা হইছে?','গতকালের হিসাব','গত ৭ দিনের হিসাব','গত ৩০ দিনের হিসাব','মোট বাকি কত?'];
+ var quick=['আজকে কয়জন রোগী এসেছে?','আজকে কত টাকা জমা হইছে?','কার কার বাকি আছে?','কালকে appointment কয়টা?','Next visit কার কার?','এই মাসে collection কত?','গতকালের হিসাব'];
  return hero('AI Agent','AI Agent — Portal-এর হিসাবরক্ষক',
-   'Portal-এর প্রতিটা পরিবর্তন (রোগী, visit, টাকা জমা, appointment confirm/cancel, প্রেসক্রিপশন) তারিখ-সময়সহ record থাকে। যেকোনো তারিখের হিসাব জিজ্ঞেস করুন — উত্তর আসবে সরাসরি database-এর record থেকে, অনুমান করে না।')
+   'রোগীর নাম, তারিখ, বাকি, appointment, জমা — যেটাই জিজ্ঞেস করুন, record search করে উত্তর আসবে সরাসরি database থেকে, অনুমান করে না। এটা paid AI না, free system — তাই সংখ্যাগুলো record-এর সাথে হুবহু মেলে।')
   +'<div class="card ag-card"><div class="ag-quick">'
   +quick.map(function(t){return '<button type="button" class="btn sm" data-ag-quick="'+esc(t)+'">'+esc(t)+'</button>'}).join('')
   +'</div><div class="ag-chat" id="agChat">'
